@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran Reseller Realtime48</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+
+        .glass-card {
+            background: rgba(10, 15, 30, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            pointer-events: auto;
+        }
+
+        .custom-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .custom-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 5px;
+        }
+        .modal-content::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+
+        .admin-contact-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.2) 100%);
+            border: 1px dashed rgba(16, 185, 129, 0.5);
+            transition: transform 0.3s ease;
+        }
+        .admin-contact-card:hover {
+            transform: translateY(-2px);
+            border-style: solid;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div class="main-content">
+        <div class="max-w-md w-full glass-card rounded-[2.5rem] p-8 md:p-10 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent"></div>
+
+            <div class="text-center mb-10">
+                <div class="relative inline-block mb-4">
+                    <div class="absolute inset-0 bg-blue-500 blur-3xl opacity-40 rounded-full"></div>
+                    <div class="relative p-5 bg-blue-600 rounded-3xl shadow-2xl transform rotate-3">
+                        <i class="fas fa-satellite text-3xl text-white"></i>
+                    </div>
+                </div>
+                <h1 class="text-4xl font-extrabold text-white tracking-tight italic">Realtime48</h1>
+                <p class="text-blue-300/80 mt-2 font-medium text-sm tracking-widest uppercase">Reseller Program</p>
+            </div>
+
+            <form id="registrationForm" class="space-y-4">
+                <div class="group">
+                    <label class="block text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400/60 mb-2 ml-1">Nama Panggilan</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-blue-500/50">
+                            <i class="fas fa-user-astronaut text-sm"></i>
+                        </span>
+                        <input type="text" id="userName" required 
+                            class="custom-input w-full rounded-2xl pl-11 pr-4 py-4 focus:outline-none text-white placeholder-slate-600"
+                            placeholder="Ketik nama Anda...">
+                    </div>
+                </div>
+
+                <div class="group">
+                    <label class="block text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400/60 mb-2 ml-1">WhatsApp</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-blue-500/50">
+                            <i class="fas fa-id-badge text-sm"></i>
+                        </span>
+                        <input type="tel" id="userPhone" required 
+                            class="custom-input w-full rounded-2xl pl-11 pr-4 py-4 focus:outline-none text-white placeholder-slate-600"
+                            placeholder="Contoh: 0888xxx">
+                    </div>
+                </div>
+
+                <!-- Input Baru: Link Saluran -->
+                <div class="group">
+                    <label class="block text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400/60 mb-2 ml-1">Link Saluran Promosi</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-blue-500/50">
+                            <i class="fas fa-link text-sm"></i>
+                        </span>
+                        <input type="url" id="channelLink" required 
+                            class="custom-input w-full rounded-2xl pl-11 pr-4 py-4 focus:outline-none text-white placeholder-slate-600"
+                            placeholder="t.me/saluran anda">
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-4 bg-blue-500/5 rounded-2xl border border-blue-500/10">
+                    <div class="flex items-center h-5 mt-1">
+                        <input type="checkbox" id="termsCheck" required
+                            class="w-5 h-5 rounded border-slate-700 bg-slate-800 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                    </div>
+                    <label for="termsCheck" class="text-xs text-slate-400 leading-relaxed">
+                        Saya mengonfirmasi telah mempelajari <button type="button" onclick="toggleModal(true)" class="text-blue-400 hover:text-blue-300 font-bold decoration-blue-500/30">Panduan Reseller</button> Realtime48.
+                    </label>
+                </div>
+
+                <button type="submit" 
+                    class="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 hover:brightness-125 text-white font-bold py-4 rounded-2xl shadow-[0_0_30px_-5px_rgba(59,130,246,0.6)] transform active:scale-95 transition-all duration-300 flex items-center justify-center gap-3">
+                    GABUNG SEKARANG
+                    <i class="fas fa-rocket text-sm animate-bounce"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Panduan -->
+    <div id="guideModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="toggleModal(false)"></div>
+        <div class="glass-card relative bg-[#0a0a14] w-full max-w-lg rounded-[2.5rem] overflow-hidden shadow-2xl border border-blue-500/20">
+            <div class="p-8 border-b border-white/5 flex justify-between items-center bg-blue-500/10">
+                <h2 class="text-xl font-bold text-white flex items-center gap-3">
+                    <i class="fas fa-scroll text-blue-400"></i> Panduan Reseller
+                </h2>
+                <button onclick="toggleModal(false)" class="text-slate-400 hover:text-white transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-content p-8 max-h-[60vh] overflow-y-auto space-y-6 text-slate-300">
+                <div class="space-y-2">
+                    <h3 class="text-blue-400 font-bold flex items-center gap-2">
+                        <i class="fas fa-bullseye text-[10px]"></i> Tugas Reseller
+                    </h3>
+                    <p class="text-sm leading-relaxed">Sebagai reseller, Anda bertugas mendistribusikan akses streaming show kepada pelanggan melalui channel promosi Anda.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="text-blue-400 font-bold flex items-center gap-2">
+                        <i class="fas fa-briefcase text-[10px]"></i> Cara Kerja
+                    </h3>
+                    <ul class="text-sm space-y-3">
+                        <li class="flex gap-3"><i class="fas fa-chevron-right text-blue-600 mt-1"></i> Dapatkan harga khusus reseller.</li>
+                        <li class="flex gap-3"><i class="fas fa-chevron-right text-blue-600 mt-1"></i> Jual kembali dengan harga dan keuntungan yang menarik menurut Anda.</li>
+                        <li class="flex gap-3"><i class="fas fa-chevron-right text-blue-600 mt-1"></i> Hitungan per link yaitu 5k dalam 1 show reguler (tidak termasuk show spesial).</li>
+                        <li class="flex gap-3"><i class="fas fa-chevron-right text-blue-600 mt-1"></i> Setoran dapat di transfer ke admin dalam 5 hari atau di hari terakhir show dalam 1 minggu.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-blue-900/20 border border-blue-500/30 p-4 rounded-2xl">
+                    <p class="text-xs italic">"Integritas adalah prioritas. Reseller yang terbukti melakukan penipuan akan di-blacklist secara permanen."</p>
+                </div>
+                
+                <!-- Kolom Hubungi Admin Tampilan Baru -->
+                <a href="https://wa.me/6288809048431" target="_blank" class="block admin-contact-card p-5 rounded-3xl group/admin">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+                                <i class="fab fa-whatsapp text-2xl text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-emerald-400 font-bold text-sm">Butuh Bantuan?</h4>
+                                <p class="text-xs text-emerald-200/60">Hubungi Admin Realtime48</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-external-link-alt text-emerald-500/50 group-hover/admin:text-emerald-400 transition-colors"></i>
+                    </div>
+                </a>
+            </div>
+
+            <div class="p-8 border-t border-white/5 bg-blue-500/5 flex justify-center">
+                <button onclick="toggleModal(false)" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-500 transition-all">
+                    Saya Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scene, camera, renderer, stars, planet, ring;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            const starGeometry = new THREE.BufferGeometry();
+            const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 });
+            const starVertices = [];
+            for (let i = 0; i < 6000; i++) {
+                const x = (Math.random() - 0.5) * 2000;
+                const y = (Math.random() - 0.5) * 2000;
+                const z = -Math.random() * 2000;
+                starVertices.push(x, y, z);
+            }
+            starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+            stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+
+            const planetGeometry = new THREE.SphereGeometry(5, 32, 32);
+            const planetMaterial = new THREE.MeshPhongMaterial({
+                color: 0x1a3a6a,
+                emissive: 0x07152e,
+                shininess: 50
+            });
+            planet = new THREE.Mesh(planetGeometry, planetMaterial);
+            planet.position.set(10, 5, -15);
+            scene.add(planet);
+
+            const ringGeometry = new THREE.TorusGeometry(8, 0.1, 16, 100);
+            const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.5 });
+            ring = new THREE.Mesh(ringGeometry, ringMaterial);
+            ring.position.copy(planet.position);
+            ring.rotation.x = Math.PI / 2;
+            ring.rotation.y = 0.5;
+            scene.add(ring);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0x3b82f6, 1.5);
+            pointLight.position.set(0, 0, 10);
+            scene.add(pointLight);
+
+            camera.position.z = 20;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            stars.rotation.y += 0.0002;
+            planet.rotation.y += 0.005;
+            ring.rotation.z += 0.002;
+
+            planet.position.x = 10 + (mouseX * 0.5);
+            planet.position.y = 5 + (mouseY * 0.5);
+            ring.position.x = planet.position.x;
+            ring.position.y = planet.position.y;
+
+            renderer.render(scene, camera);
+        }
+
+        let mouseX = 0;
+        let mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function toggleModal(show) {
+            const modal = document.getElementById('guideModal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+            const channel = document.getElementById('channelLink').value;
+            
+            const adminPhone = "6288809048431";
+            const message = `Halo Admin Realtime48,\n\nSaya ingin mendaftar sebagai Reseller.\n\n🚀 *PROFIL RESELLER:*\n- Nama: ${name}\n- WhatsApp: ${phone}\n- Link Saluran: ${channel}\n- Status: Protokol telah disetujui.\n\nMohon instruksi peluncuran selanjutnya!`;
+            
+            window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`, '_blank');
+        });
+
+        window.onload = () => {
+            initThree();
+            animate();
+        };
+    </script>
+</body>
+</html>
